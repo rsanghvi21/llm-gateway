@@ -174,7 +174,7 @@ Run this after any change to the gateway or to Hermes.
 
 - [x] Local model forwarding with streaming
 - [x] Per-agent badges and blocking
-- [ ] Run as a background service
+- [x] Run as a background service (macOS, `install-service.sh`)
 - [x] Request logging (SQLite, no message contents)
 - [x] Cloud providers for the general badge
 - [x] Usage dashboard
