@@ -77,6 +77,6 @@ Asking for a non-local model with the private badge returns:
 - [x] Local model forwarding with streaming
 - [x] Per-agent badges and blocking
 - [ ] Run as a background service
-- [ ] Request logging
+- [x] Request logging (SQLite, no message contents)
 - [ ] Cloud providers for the general badge
 - [ ] Usage dashboard
