@@ -10,6 +10,12 @@ app = FastAPI()
 client = httpx.Client(timeout=600)
 OLLAMA = "http://localhost:11434/v1/chat/completions"
 LOCAL_MODELS = {"llama3.2", "gemma4-64k"}
+GEMINI = ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY")
+ANTHROPIC = ("https://api.anthropic.com/v1/chat/completions", "ANTHROPIC_API_KEY")
+CLOUD_MODELS = {
+    "gemini-3.8-flash": GEMINI,
+    "claude-haiku-5-5": ANTHROPIC,
+}
 BADGES = {
     os.environ["PRIVATE_KEY"]: "private",
     os.environ["GENERAL_KEY"]: "general",
@@ -49,17 +55,25 @@ def chat(body: dict, authorization: str = Header("")):
 
     if badge is None:
         reject(401, "Unknown badge")
-    if model not in LOCAL_MODELS:
-        if badge == "general":
-            reject(501, "Allowed, but cloud isn't connected yet")
+    if model in LOCAL_MODELS:
+        url, headers = OLLAMA, {}
+    elif badge != "general":
         reject(403, "Blocked: private badge is local only")
+    elif model not in CLOUD_MODELS:
+        reject(400, "Model is not on the gateway's list")
+    else:
+        url, key_name = CLOUD_MODELS[model]
+        key = os.environ.get(key_name)
+        if not key:
+            reject(503, f"{key_name} is not set")
+        headers = {"Authorization": f"Bearer {key}"}
 
     if body.get("stream"):
         body["stream_options"] = {"include_usage": True}
     try:
-        r = client.send(client.build_request("POST", OLLAMA, json=body), stream=True)
+        r = client.send(client.build_request("POST", url, json=body, headers=headers), stream=True)
     except httpx.HTTPError:
-        reject(502, "Can't reach Ollama")
+        reject(502, "Can't reach the model provider")
 
     def relay():
         tail = b""

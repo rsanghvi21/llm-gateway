@@ -15,13 +15,13 @@ flowchart LR
     P[Private agent] --> G{Gateway}
     N[General agent] --> G
     G -->|local models| O[Ollama]
-    G -.->|general badge only, planned| C[Cloud models]
+    G -.->|general badge only| C[Cloud models]
 ```
 
 | Badge | Local model | Any other model |
 |---|---|---|
 | Private | Allowed | Blocked (403) |
-| General | Allowed | Permitted, not connected yet (501) |
+| General | Allowed | Allowed if listed (400 otherwise) |
 | Unknown | Rejected (401) | Rejected (401) |
 
 Local models are on an explicit allowlist, so an unrecognized model is never treated as local.
@@ -78,5 +78,5 @@ Asking for a non-local model with the private badge returns:
 - [x] Per-agent badges and blocking
 - [ ] Run as a background service
 - [x] Request logging (SQLite, no message contents)
-- [ ] Cloud providers for the general badge
+- [x] Cloud providers for the general badge
 - [ ] Usage dashboard
